@@ -3,22 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!--seguranca-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<!--/seguranca-->
 <meta name="referrer" content="no-referrer">
+<!--cabeca-->
+<title>Regras e direitos | Palmo Burger</title>
+<meta name="description" content="Privacidade, cookies, termos de uso, troca e reembolso e acessibilidade do cardápio Palmo Burger.">
 <meta name="robots" content="noindex">
-<title>Regras e direitos</title>
+<link rel="canonical" href="https://gerard1590.github.io/cardapio-ar/legal.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Palmo Burger">
+<meta property="og:title" content="Regras e direitos | Palmo Burger">
+<meta property="og:description" content="Privacidade, cookies, termos de uso, troca e reembolso e acessibilidade do cardápio Palmo Burger.">
+<meta property="og:url" content="https://gerard1590.github.io/cardapio-ar/legal.html">
+<meta property="og:image" content="https://gerard1590.github.io/cardapio-ar/imagens/compartilhar.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hambúrguer duplo em 3D ao lado da frase Veja o tamanho antes de pedir">
+<meta name="twitter:card" content="summary_large_image">
+<!--/cabeca-->
+<link rel="icon" href="imagens/icone.svg" type="image/svg+xml">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="faixa topo">
-  <a class="marca" href="index.html">Palmo<span>Burger</span></a>
+  <a class="marca" href="index.html"><!--marca-->Palmo<span>Burger</span><!--/marca--></a>
   <nav aria-label="Principal"><a href="index.html">Voltar ao cardápio</a></nav>
 </header>
 <main class="faixa legal" id="conteudo">
   <h1>Regras e direitos</h1>
   <p class="demo" data-demo>Modelo de demonstração: precisa dos dados da empresa e da revisão de um advogado antes de valer.</p>
-  <p>Última revisão: <span data-cfg="revisadoEm"></span></p>
+  <p>Última revisão: <span data-cfg="revisadoEm" class="falta">[preencher: data]</span></p>
   <nav aria-label="Nesta página"><ul>
     <li><a href="#privacidade">Privacidade</a></li><li><a href="#cookies">Cookies</a></li><li><a href="#termos">Termos de uso</a></li>
     <li><a href="#reembolso">Troca e reembolso</a></li><li><a href="#acessibilidade">Acessibilidade</a></li><li><a href="#creditos">Créditos</a></li>
@@ -26,7 +45,7 @@
 
   <section id="privacidade" aria-labelledby="h-pri">
     <h2 id="h-pri">Política de privacidade</h2>
-    <p>Esta política segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). O responsável pelos dados é <span data-cfg="razaoSocial"></span>, CNPJ <span data-cfg="cnpj"></span>.</p>
+    <p>Esta política segue a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). O responsável pelos dados é <span data-cfg="razaoSocial" class="falta">[preencher: razão social]</span>, CNPJ <span data-cfg="cnpj" class="falta">[preencher: número]</span>.</p>
     <h3>O que pedimos e por quê</h3>
     <ul>
       <li><strong>Primeiro nome e número da mesa:</strong> só para entregar o pedido à pessoa certa.</li>
@@ -36,7 +55,8 @@
     <h3>Para onde vão</h3>
     <ul>
       <li><strong>WhatsApp (Meta):</strong> o pedido só sai do seu aparelho quando você toca em enviar no WhatsApp. A partir daí o restaurante também vê seu número, e valem as regras do WhatsApp.</li>
-      <li><strong>Hospedagem do site:</strong> <span data-cfg="hospedagem"></span>. Ela pode registrar dados técnicos de acesso, como o endereço IP e o horário.</li>
+      <li><strong>Hospedagem do site:</strong> <span data-cfg="hospedagem" class="falta">[preencher: hospedagem]</span>. Ela pode registrar dados técnicos de acesso, como o endereço IP e o horário.</li>
+      <!--estatisticas--><!--/estatisticas-->
     </ul>
     <p>Essas empresas podem guardar dados fora do Brasil. Não vendemos dados.</p>
     <h3>Câmera e realidade aumentada</h3>
@@ -44,16 +64,18 @@
     <h3>Por quanto tempo</h3>
     <p>O site não guarda o pedido: ele some ao fechar a página. A conversa no WhatsApp fica com o restaurante pelo tempo necessário para atender, resolver reclamações e cumprir obrigações legais.</p>
     <h3>Seus direitos</h3>
-    <p>Você pode pedir para confirmar, ver, corrigir ou apagar seus dados, saber com quem foram compartilhados e retirar seu consentimento. Fale com <span data-cfg="encarregado"></span> ou escreva para <span data-cfg="email"></span>. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+    <p>Você pode pedir para confirmar, ver, corrigir ou apagar seus dados, saber com quem foram compartilhados e retirar seu consentimento. Fale com <span data-cfg="encarregado" class="falta">[preencher: nome e contato]</span> ou escreva para <span data-cfg="email" class="falta">[preencher: e-mail]</span>. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
     <h3>Crianças e adolescentes</h3>
     <p>O cardápio pode ser visto por qualquer idade. O pedido deve ser feito por um adulto ou com ele por perto.</p>
   </section>
 
   <section id="cookies" aria-labelledby="h-coo">
     <h2 id="h-coo">Política de cookies</h2>
+    <!--cookies-->
     <p>Este site <strong>não usa cookies</strong>, ferramentas de estatística, pixels de anúncio nem conteúdo incorporado de outros sites.</p>
-    <p>Guardamos uma única informação no seu navegador, chamada <code>aviso-lido</code>, para não repetir o aviso de cookies. Ela não identifica você e não é enviada a ninguém. Para apagar, limpe os dados do site no navegador.</p>
-    <p>Se um dia usarmos estatísticas ou conteúdo de terceiros, eles só vão funcionar depois que você aceitar, e recusar será tão fácil quanto aceitar.</p>
+    <p>Guardamos uma única informação no seu navegador, chamada <code>aviso</code>, para não repetir o aviso de cookies. Ela não identifica você e não é enviada a ninguém. Para apagar, limpe os dados do site no navegador.</p>
+    <p>Se um dia usarmos estatísticas, elas só vão funcionar depois que você aceitar, e recusar será tão fácil quanto aceitar.</p>
+    <!--/cookies-->
   </section>
 
   <section id="termos" aria-labelledby="h-ter">
@@ -83,7 +105,7 @@
     <h3>Compras feitas à distância</h3>
     <p>O artigo 49 do Código de Defesa do Consumidor dá 7 dias para desistir de compras feitas fora do estabelecimento. Como comida estraga rápido, cada caso é avaliado respeitando a lei.</p>
     <h3>Como pedir</h3>
-    <p>Fale com a equipe no local, ligue para <span data-cfg="telefone"></span> ou escreva para <span data-cfg="email"></span>. O reembolso sai pelo mesmo meio do pagamento. No cartão, o prazo para aparecer depende da administradora.</p>
+    <p>Fale com a equipe no local, ligue para <span data-cfg="telefone" class="falta">[preencher: telefone]</span> ou escreva para <span data-cfg="email" class="falta">[preencher: e-mail]</span>. O reembolso sai pelo mesmo meio do pagamento. No cartão, o prazo para aparecer depende da administradora.</p>
   </section>
 
   <section id="acessibilidade" aria-labelledby="h-ace">
@@ -96,7 +118,7 @@
       <li>nada gira ou pisca sozinho;</li>
       <li>tudo que está em 3D também está escrito no cardápio completo, que pode ser impresso.</li>
     </ul>
-    <p>Encontrou uma barreira? Escreva para <span data-cfg="email"></span> ou peça ajuda à equipe.</p>
+    <p>Encontrou uma barreira? Escreva para <span data-cfg="email" class="falta">[preencher: e-mail]</span> ou peça ajuda à equipe.</p>
   </section>
 
   <section id="creditos" aria-labelledby="h-cre">
@@ -109,7 +131,7 @@
     <p>Google, Apple e WhatsApp são marcas de seus donos e não têm ligação com este restaurante.</p>
   </section>
 </main>
-<footer class="faixa rodape"><p><span data-cfg="razaoSocial"></span>, CNPJ <span data-cfg="cnpj"></span>. <a href="index.html">Voltar ao cardápio</a></p></footer>
+<footer class="faixa rodape"><p><span data-cfg="razaoSocial" class="falta">[preencher: razão social]</span>, CNPJ <span data-cfg="cnpj" class="falta">[preencher: número]</span>. <a href="index.html">Voltar ao cardápio</a></p></footer>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

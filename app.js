@@ -1,51 +1,71 @@
 {
   const $ = (s) => document.querySelector(s);
   const C = window.CONFIG;
-  const ROTULOS = {
-    razaoSocial: "razão social", cnpj: "número", endereco: "endereço", cidade: "cidade", email: "e-mail",
-    telefone: "telefone", horario: "horário", encarregado: "nome e contato", hospedagem: "hospedagem", revisadoEm: "data"
-  };
 
-  // ---------- partes comuns as duas paginas ----------
-  for (const el of document.querySelectorAll("[data-cfg]")) {
-    const k = el.dataset.cfg;
-    el.textContent = C[k] || `[preencher: ${ROTULOS[k] || k}]`;
-    if (!C[k]) el.className = "falta";
+  // O GitHub Pages nao permite o cabecalho que proibe embutir o site em outro. Esta e a defesa possivel.
+  if (window.top !== window.self) {
+    const a = Object.assign(document.createElement("a"), { href: C.site, target: "_blank", rel: "noopener", textContent: "Abrir o cardápio" });
+    document.body.replaceChildren(a);
+    throw new Error("Pagina embutida em outro site");
   }
-  for (const el of document.querySelectorAll("[data-demo]")) el.hidden = !C.demonstracao;
-
-  const [inicio, ...resto] = C.nome.split(" ");
-  const marca = $(".marca"), fim = document.createElement("span");
-  fim.textContent = resto.join(" ");
-  marca.replaceChildren(inicio, fim);
-  document.title = $("#visor") ? C.nome : `Regras e direitos | ${C.nome}`;
 
   // O navegador pode bloquear o armazenamento (aba anonima): o site segue funcionando.
-  const lembrar = { ler: () => { try { return localStorage.getItem("aviso-lido"); } catch { return null; } },
-                    gravar: () => { try { localStorage.setItem("aviso-lido", "1"); } catch { /* sem armazenamento */ } } };
+  const ler = () => { try { return localStorage.getItem("aviso"); } catch { return null; } };
+  const gravar = (v) => { try { v ? localStorage.setItem("aviso", v) : localStorage.removeItem("aviso"); } catch { /* sem armazenamento */ } };
+
+  // ---------- estatisticas: so com config preenchida E "Aceitar" ----------
+  let aceitou = ler() === "sim";
+  function contar(caminho, evento) {
+    if (!C.estatisticas || !aceitou) return;
+    const q = new URLSearchParams({ p: caminho, t: document.title, rnd: Math.random().toString(36).slice(2) });
+    if (evento) q.set("e", "true");
+    new Image().src = `https://${C.estatisticas}.goatcounter.com/count?${q}`;
+  }
+  const pagina = $("#visor") ? "/cardapio" : "/regras";
+  contar(pagina);
+
   const aviso = $("#aviso");
   if (aviso) {
-    aviso.hidden = lembrar.ler() === "1";
-    $("#aviso-ok").addEventListener("click", () => { lembrar.gravar(); aviso.hidden = true; });
+    const r = ler();
+    aviso.hidden = C.estatisticas ? r === "sim" || r === "nao" : !!r;
+    for (const b of aviso.querySelectorAll("[data-aviso]")) b.addEventListener("click", () => {
+      gravar(b.dataset.aviso);
+      aviso.hidden = true;
+      aceitou = b.dataset.aviso === "sim";
+      contar(pagina);
+    });
   }
+  $("#mudar-escolha")?.addEventListener("click", () => {
+    gravar(null);
+    aceitou = false;
+    $("#escolha-status").textContent = "Pronto. A contagem parou, e vamos perguntar de novo no cardápio.";
+  });
 
   if ($("#visor")) cardapio();
 
   function cardapio() {
-    const pratos = window.PRATOS, visor = $("#visor");
+    const pratos = window.PRATOS, visor = $("#visor"), LIMITE = 20;
     const num = (n) => n.toLocaleString("pt-BR", { minimumFractionDigits: 1 });
     const reais = (n) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     const criar = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
-    const foto = (p, alt = "") => criar("img", { src: `modelos/${p.id}.webp`, alt, width: 880, height: 880 });
+    const prato = (id) => pratos.find((p) => p.id === id);
+    const recado = (t) => { $("#ar-aviso").textContent = t; };
     let atual = pratos[0];
     const pedido = new Map();
+
+    // ---------- 3D: a foto aparece na hora, o motor 3D vem depois ----------
+    let motor;
+    const carregar = () => (motor ??= import("./lib/model-viewer-4.0.0.min.js").catch((erro) => { motor = undefined; throw erro; }));
+    const depois = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => carregar().catch(() => {}), { timeout: 1500 });
+    if (document.readyState === "complete") depois(); else addEventListener("load", depois, { once: true });
 
     function mostrar(p) {
       const m = window.MEDIDAS[p.id];
       atual = p;
       visor.classList.remove("pronto");
+      $("#capa").src = `modelos/${p.id}-capa.webp`;
+      $("#capa").alt = p.alt;
       visor.setAttribute("alt", `${p.alt}. Modelo 3D, arraste para girar.`);
-      visor.setAttribute("poster", `modelos/${p.id}.webp`);
       visor.setAttribute("ios-src", `modelos/${p.id}.usdz`);
       visor.setAttribute("src", `modelos/${p.id}.glb`);
       $("#p-nome").textContent = p.nome;
@@ -53,50 +73,38 @@
       $("#p-med").textContent = `${num(m.largura)} cm de largura e ${num(m.altura)} cm de altura`;
       $("#p-alerg").textContent = p.alergenos;
       $("#p-preco").textContent = reais(p.preco);
-      $("#ar-aviso").textContent = "";
+      recado("");
+      contar(`ver-3d-${p.id}`, true);
     }
-
-    pratos.forEach((p, i) => {
-      const r = criar("input", { type: "radio", name: "prato", id: `r-${p.id}`, checked: i === 0 });
-      r.addEventListener("change", () => mostrar(p));
-      $("#escolha").append(criar("label", { htmlFor: r.id }, r, foto(p), criar("span", { textContent: p.nome })));
-
-      const m = window.MEDIDAS[p.id];
-      const f = criar("figure", {}, criar("div", { className: "foto" }, foto(p, p.alt)), criar("figcaption", { textContent: p.nome }));
-      f.style.setProperty("--l", m.largura);
-      f.style.setProperty("--a", m.altura);
-      $("#regua").append(f);
-
-      const b = criar("button", { type: "button", className: "contorno", textContent: "Pôr no pedido" });
-      b.setAttribute("aria-label", `Pôr ${p.nome} no pedido`);
-      b.addEventListener("click", () => mudar(p, 1));
-      $("#lista").append(criar("li", {}, foto(p),
-        criar("div", {}, criar("h3", { textContent: p.nome }), criar("p", { textContent: p.descricao }),
-          criar("p", { textContent: `${num(m.largura)} × ${num(m.altura)} cm. ${p.alergenos}` })),
-        criar("p", { className: "preco", textContent: reais(p.preco) }), b));
-    });
-    const cartao = criar("figure", {}, criar("div", { className: "foto" }, criar("div", { className: "cartao" })), criar("figcaption", { textContent: "Cartão" }));
-    cartao.style.setProperty("--l", 8.56);
-    cartao.style.setProperty("--a", 5.4);
-    $("#regua").append(cartao);
-    mostrar(atual);
+    const escolhido = $("#escolha :checked"); // o navegador pode lembrar a escolha ao voltar
+    if (escolhido && escolhido.value !== atual.id) mostrar(prato(escolhido.value));
+    $("#escolha").addEventListener("change", (ev) => mostrar(prato(ev.target.value)));
+    visor.addEventListener("progress", (ev) => visor.classList.toggle("pronto", ev.detail.totalProgress === 1));
+    visor.addEventListener("error", () => recado("O modelo 3D não carregou. Confira a internet e escolha o prato de novo."));
 
     // ---------- realidade aumentada ----------
+    const ajuda = () => { recado(""); if (!$("#d-ajuda").open) $("#d-ajuda").showModal(); };
     $("#ver-ar").addEventListener("click", async () => {
-      if (!visor.canActivateAR) { $("#d-ajuda").showModal(); return; }
-      $("#ar-aviso").textContent = "Abrindo a câmera. Aponte para a mesa e mova o celular devagar.";
-      try { await visor.activateAR(); } catch { $("#ar-aviso").textContent = ""; $("#d-ajuda").showModal(); }
+      try {
+        if (!visor.loaded) {
+          recado("Carregando o prato em 3D...");
+          await carregar();
+          for (let i = 0; i < 40 && !visor.loaded; i++) await new Promise((r) => setTimeout(r, 100));
+        }
+        if (!visor.canActivateAR) { ajuda(); return; }
+        recado("Abrindo a câmera. Aponte para a mesa e mova o celular devagar.");
+        contar(`abrir-ra-${atual.id}`, true);
+        await visor.activateAR();
+      } catch { ajuda(); }
     });
-    visor.addEventListener("ar-status", (e) => {
-      if (e.detail.status === "failed") { $("#ar-aviso").textContent = ""; $("#d-ajuda").showModal(); }
-      if (e.detail.status === "not-presenting") $("#ar-aviso").textContent = "";
+    visor.addEventListener("ar-status", (ev) => {
+      if (ev.detail.status === "failed") ajuda();
+      if (ev.detail.status === "not-presenting") recado("");
     });
-    visor.addEventListener("load", () => visor.classList.add("pronto"));
-    visor.addEventListener("error", () => { $("#ar-aviso").textContent = "O modelo 3D não carregou. Confira a internet e escolha o prato de novo."; });
 
     // ---------- pedido (fica so na memoria da pagina) ----------
     function mudar(p, n) {
-      const q = (pedido.get(p) || 0) + n;
+      const q = Math.min(LIMITE, (pedido.get(p) || 0) + n);
       if (q > 0) pedido.set(p, q); else pedido.delete(p);
       desenhar();
     }
@@ -104,7 +112,7 @@
     function desenhar() {
       const qtd = [...pedido.values()].reduce((a, b) => a + b, 0);
       $("#qtd").textContent = qtd;
-      $("#abrir-pedido").setAttribute("aria-label", `Pedido, ${qtd} ${qtd === 1 ? "item" : "itens"}`);
+      $("#abrir-pedido").setAttribute("aria-label", `Pedido ${qtd} ${qtd === 1 ? "item" : "itens"}`);
       $("#itens").replaceChildren(...[...pedido].map(([p, q]) => {
         const botao = (txt, rot, n) => {
           const b = criar("button", { type: "button", className: "contorno", textContent: txt });
@@ -120,7 +128,11 @@
       $("#total").textContent = pedido.size ? `Total ${reais(total())}` : "Nenhum prato ainda.";
       $("#f-status").textContent = "";
     }
-    $("#por-pedido").addEventListener("click", () => { mudar(atual, 1); $("#ar-aviso").textContent = `${atual.nome} foi para o pedido.`; });
+    $("#por-pedido").addEventListener("click", () => { mudar(atual, 1); recado(`${atual.nome} foi para o pedido.`); });
+    $("#lista").addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-por]");
+      if (b) mudar(prato(b.dataset.por), 1);
+    });
     $("#abrir-pedido").addEventListener("click", () => $("#d-pedido").showModal());
     for (const b of document.querySelectorAll("[data-fechar]")) b.addEventListener("click", () => b.closest("dialog").close());
     $("#imprimir").addEventListener("click", () => window.print());
@@ -131,24 +143,26 @@
     $("#form").addEventListener("submit", (ev) => {
       ev.preventDefault();
       const nome = $("#f-nome"), m = $("#f-mesa"), ok = $("#f-ok");
+      const limpo = nome.value.replace(/[^\p{L}\p{M}' -]/gu, "").trim().slice(0, 40);
       const erros = [
-        [nome, "#e-nome", nome.value.trim() ? "" : "Escreva seu primeiro nome."],
+        [nome, "#e-nome", limpo ? "" : "Escreva seu primeiro nome, só com letras."],
         [m, "#e-mesa", /^\d{1,4}$/.test(m.value.trim()) ? "" : "Escreva o número da mesa, só com algarismos."],
         [ok, "#e-ok", ok.checked ? "" : "Marque para podermos receber seu pedido."]
       ];
       for (const [campo, id, txt] of erros) { $(id).textContent = txt; campo.setAttribute("aria-invalid", String(!!txt)); }
-      const ruim = erros.find((e) => e[2]);
+      const ruim = erros.find((x) => x[2]);
       if (ruim) { ruim[0].focus(); return; }
       if (!pedido.size) { $("#f-status").textContent = "Escolha pelo menos um prato."; return; }
-      const texto = [`Pedido da mesa ${m.value.trim()}`, `Nome: ${nome.value.trim()}`,
+      const texto = [`Pedido da mesa ${m.value.trim()}`, `Nome: ${limpo}`,
         ...[...pedido].map(([p, q]) => `${q} x ${p.nome}`), `Total: ${reais(total())}`].join("\n");
+      contar("pedido-iniciado", true);
       if (!/^\d{12,13}$/.test(C.whatsapp)) {
         $("#f-status").textContent = `Demonstração: nada foi enviado. A mensagem seria:\n\n${texto}`;
-        $("#f-status").scrollIntoView({ block: "nearest" });
-        return;
+      } else {
+        window.open(`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+        $("#f-status").textContent = "Confira a mensagem no WhatsApp e toque em enviar. O pedido só vale depois disso.";
       }
-      window.open(`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
-      $("#f-status").textContent = "Confira a mensagem no WhatsApp e toque em enviar. O pedido só vale depois disso.";
+      $("#f-status").scrollIntoView({ block: "nearest" });
     });
     desenhar();
   }

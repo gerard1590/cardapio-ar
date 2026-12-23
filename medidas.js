@@ -4,13 +4,13 @@ window.MEDIDAS = {
     "largura": 12.9,
     "profundidade": 12.9,
     "altura": 8.5,
-    "triangulos": 54768
+    "triangulos": 36492
   },
   "duplo": {
     "largura": 12.9,
     "profundidade": 12.9,
     "altura": 10.5,
-    "triangulos": 70944
+    "triangulos": 46908
   },
   "batata": {
     "largura": 9.6,

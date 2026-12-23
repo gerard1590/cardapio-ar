@@ -34,8 +34,9 @@ button{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border-rad
 .medida{font-weight:700;font-size:19px}
 .preco{font-size:34px;margin-top:14px}
 .visor{position:relative}
-model-viewer{width:100%;height:clamp(300px,54vh,540px);background:transparent;--poster-color:transparent;--progress-bar-color:#c41f16}
+model-viewer{display:block;width:100%;height:clamp(300px,54vh,540px);background:transparent;--poster-color:transparent;--progress-bar-color:#c41f16}
 model-viewer.pronto{--progress-bar-height:0px;--progress-bar-color:transparent}
+model-viewer>img{display:block;width:100%;height:100%;object-fit:contain}
 .dica{text-align:center;margin:0 auto!important}
 .escolha{grid-column:1/-1;border:0;margin:0;padding:0}
 .escolha legend{font-weight:700;padding:0 0 8px}
@@ -76,7 +77,8 @@ model-viewer.pronto{--progress-bar-height:0px;--progress-bar-color:transparent}
 
 .aviso{position:fixed;inset:auto 16px 16px 16px;max-width:760px;margin:auto;background:var(--branco);border:2px solid var(--tinta);border-radius:12px;padding:12px 16px;display:flex;gap:16px;align-items:center;z-index:5}
 .aviso[hidden]{display:none}
-.aviso p{margin:0;font-size:15px}
+.aviso p{margin:0;font-size:15px;max-width:none;flex:1 1 260px}
+.aviso .acoes{margin:0;flex-wrap:nowrap}
 dialog{border:0;border-radius:16px;padding:24px;width:min(540px,calc(100vw - 32px));max-height:calc(100dvh - 32px);color:var(--tinta);background:var(--creme)}
 dialog::backdrop{background:rgb(42 18 8/.65)}
 #itens{list-style:none;padding:0}
@@ -105,12 +107,11 @@ input:not([type=checkbox],[type=radio]){font:inherit;width:100%;min-height:48px;
   .palco h1{margin-bottom:6px}
   .texto{display:contents}
   .texto>*{order:4}.texto h1{order:0}.visor{order:1}.texto .acoes{order:2}.escolha{order:3}.texto #ar-aviso{order:2}
-  model-viewer{height:38vh;min-height:250px}
   #escolha{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   #escolha img{width:52px;height:52px}
   #escolha label{padding:4px 10px}
   .palco .acoes{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.palco .acoes button{padding-inline:8px}
-  model-viewer{height:34vh}
+  model-viewer{height:34svh;min-height:250px}
   .colunas{grid-template-columns:minmax(0,1fr)}
   #lista li{grid-template-columns:72px minmax(0,1fr)}
   #lista img{width:72px;height:72px}
@@ -120,5 +121,11 @@ input:not([type=checkbox],[type=radio]){font:inherit;width:100%;min-height:48px;
 @media print{
   .topo button,.topo nav,.palco,.tamanhos,.aviso,button,.rodape nav,dialog{display:none!important}
   body,.faixa{background:#fff;color:#000}
-  .faixa{padding:8px 0}
+  .faixa{padding:4px 0}
+  body{font-size:14px}
+  #lista{margin:8px 0}
+  #lista li{grid-template-columns:72px minmax(0,1fr) auto;padding:6px 0}
+  #lista li .preco{grid-column:3}
+  .colunas{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+  p{max-width:none}
 }

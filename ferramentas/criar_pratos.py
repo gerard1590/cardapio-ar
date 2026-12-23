@@ -132,7 +132,7 @@ def mat_pao():
 
 
 def pao_baixo(z):
-    p = suavizar([(.0001, 0), (.048, 0), (.057, .003), (.0575, .011), (.055, .017), (.0001, .017)])
+    p = suavizar([(.0001, 0), (.048, 0), (.057, .003), (.0575, .011), (.055, .017), (.0001, .017)], 2)
     torno("PaoBaixo", p, material("Miolo", "#e2a454", .7), z0=z)
     return z + .0165
 
@@ -166,7 +166,7 @@ def pao_alto(z, semente=3):
         nor = Vector((nr * math.cos(a), nr * math.sin(a), nz)).normalized()
         q = nor.to_track_quat("Z", "Y")
         g = rnd.random() * TAU
-        for v in bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)["verts"]:
+        for v in bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1)["verts"]:
             x, y = v.co.x * .0021, v.co.y * .0013
             c = Vector((x * math.cos(g) - y * math.sin(g), x * math.sin(g) + y * math.cos(g), v.co.z * .0008))
             v.co = q @ c + pos + nor * .0003
@@ -185,7 +185,7 @@ def carne(z, k=0):
         a, b, c = rgb("#4a2112"), rgb("#7c3d20"), rgb("#2a110a")
         tx = textura("carne", lambda u, v: mistura(mistura(a, b, .5 + 1.3 * ruido(u, v * 2, 5)), c, 1.6 * ruido(u, v * 2, 9, 7)))
         material("Carne", "#4a2112", .5, tx)
-    p = suavizar([(.0001, 0), (.05, 0), (.0585, .004), (.0585, .013), (.05, .018), (.0001, .018)])
+    p = suavizar([(.0001, 0), (.05, 0), (.0585, .004), (.0585, .013), (.05, .018), (.0001, .018)], 2)
 
     def de(r, zz, a):
         n = noise.fractal(Vector((math.cos(a) * r * 130, math.sin(a) * r * 130, zz * 130 + k * 9)), 1, 2, 3)
@@ -217,7 +217,7 @@ def queijo(z, giro=.4):
 
 
 def alface(z):
-    seg, an = 220, 9
+    seg, an = 170, 7
     verts, faces = [], []
     for i in range(an + 1):
         t = i / an
@@ -396,6 +396,20 @@ def exportar(nome):
     sc.render.image_settings.color_mode = "RGBA"
     sc.render.image_settings.quality = 86
     sc.render.filepath = os.path.join(OUT, nome + ".webp")
+    bpy.ops.render.render(write_still=True)
+    # miniatura: mesmo quadro, em tamanho de botao
+    sc.render.resolution_x = sc.render.resolution_y = 240
+    sc.render.filepath = os.path.join(OUT, nome + "-mini.webp")
+    bpy.ops.render.render(write_still=True)
+    # capa: mesmo angulo do visualizador 3D (25 graus de lado, 16 de cima), aparece enquanto ele carrega
+    centro = Vector([(max(p[i] for p in pts) + min(p[i] for p in pts)) / 2 for i in range(3)])
+    raio = max((p - centro).length for p in pts)
+    cd.type, cd.angle = "PERSP", math.radians(30)
+    lado, cima = math.radians(25), math.radians(16)
+    cam.location = centro + Vector((math.sin(lado) * math.cos(cima), -math.cos(lado) * math.cos(cima), math.sin(cima))) * (raio / math.sin(math.radians(15)) * 1.05)
+    cam.rotation_euler = (centro - cam.location).to_track_quat("-Z", "Y").to_euler()
+    sc.render.resolution_x = sc.render.resolution_y = 800
+    sc.render.filepath = os.path.join(OUT, nome + "-capa.webp")
     bpy.ops.render.render(write_still=True)
     return {"largura": dim[0], "profundidade": dim[1], "altura": dim[2], "triangulos": tri}
 

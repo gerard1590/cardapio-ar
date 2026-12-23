@@ -1,7 +1,16 @@
 // Dados do restaurante. Preencha tudo que esta vazio ("") ANTES de publicar.
 // O que ficar vazio aparece no site como "[preencher: ...]".
+// DEPOIS DE MUDAR QUALQUER COISA AQUI, rode:  node ferramentas/montar.js
+// Este arquivo e publico: nunca ponha senha, CPF ou endereco de casa.
 window.CONFIG = {
   nome: "Palmo Burger",
+  site: "https://gerard1590.github.io/cardapio-ar/", // endereco publicado, com / no fim
+
+  // O que aparece ao mandar o link no WhatsApp e na busca do Google
+  titulo: "Palmo Burger: veja o prato na sua mesa antes de pedir",
+  descricao: "Cardápio em 3D: gire o hambúrguer, compare os tamanhos e veja o prato na sua mesa pela câmera do celular. Sem baixar aplicativo.",
+  imagemDescricao: "Hambúrguer duplo em 3D ao lado da frase Veja o tamanho antes de pedir",
+
   demonstracao: true, // troque para false quando pratos, precos e dados forem reais
 
   // Dados da empresa
@@ -15,6 +24,9 @@ window.CONFIG = {
 
   // Pedidos: numero com pais e DDD, so digitos. Ex.: "5511999999999"
   whatsapp: "",
+
+  // Contagem de visitas: codigo da sua conta em goatcounter.com. Vazio = nao conta nada.
+  estatisticas: "",
 
   // Quem responde sobre dados pessoais (LGPD)
   encarregado: "",

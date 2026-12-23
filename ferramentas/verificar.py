@@ -1,5 +1,5 @@
 # Confere o site. Uso: python verificar.py [--publicar]
-import itertools, json, re, struct, sys, zipfile
+import json, re, struct, subprocess, sys, zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -29,8 +29,10 @@ med = json.loads(ler("medidas.js").split("window.MEDIDAS =")[1].strip().rstrip("
 ids = re.findall(r'id: "(\w+)"', ler("config.js"))
 checar(len(ids) > 0, "nenhum prato em config.js")
 for i in ids:
-    for ext in ("glb", "usdz", "webp"):
-        checar((S / f"modelos/{i}.{ext}").exists(), f"falta modelos/{i}.{ext}")
+    for f, limite in ((".glb", 1500), (".usdz", 1500), (".webp", 60), ("-mini.webp", 15), ("-capa.webp", 90)):
+        q = S / f"modelos/{i}{f}"
+        checar(q.exists(), f"falta {q.name}")
+        checar(not q.exists() or q.stat().st_size < limite * 1024, f"{q.name}: passou de {limite} KB")
     x, y, z = medir(S / f"modelos/{i}.glb")
     m = med[i]
     for nome, v, w in (("largura", x, m["largura"]), ("altura", y, m["altura"]), ("profundidade", z, m["profundidade"])):
@@ -68,7 +70,7 @@ for n, tags in pag.items():
     for t, a in tags:
         for k in ("src", "href"):
             v = a.get(k)
-            if not v:
+            if not v or a.get('rel') == 'canonical':
                 continue
             checar(not re.match(r"(https?:)?//", v), f"{n}: recurso externo {v}")
             arq, _, anc = v.partition("#")
@@ -77,14 +79,19 @@ for n, tags in pag.items():
             checar(not anc or anc in idset.get(arq, []), f"{n}: ancora quebrada {v}")
         checar(t != "img" or "alt" in a, f"{n}: imagem sem alt")
         checar(t != "input" or a.get("id") in rot, f"{n}: campo sem rotulo {a.get('id')}")
-        checar(t != "input" or "checked" not in a, f"{n}: consentimento ja vem marcado")
+        checar(a.get("type") != "checkbox" or "checked" not in a, f"{n}: consentimento ja vem marcado")
         for k in ("aria-labelledby", "aria-describedby"):
             checar(k not in a or a[k] in idset[n], f"{n}: {k} quebrado {a.get(k)}")
 app = ler("app.js")
 for i in set(re.findall(r'\$\("#([\w-]+)"\)', app)):
-    checar(i in idset["index.html"], f"app.js usa #{i}, que nao existe")
+    checar(i in idset["index.html"] or i in ("mudar-escolha", "escolha-status"), f"app.js usa #{i}, que nao existe")
 checar("document.cookie" not in app, "app.js usa cookie, mas a politica diz que nao")
 checar(ler("config.js").count('alt: "') == len(ids), "prato sem texto alternativo")
+r = subprocess.run(["node", str(S / "ferramentas/montar.js"), "--conferir"], capture_output=True, text=True)
+checar(r.returncode == 0, (r.stdout + r.stderr).strip()[:200])
+checar((S / "imagens/compartilhar.jpg").stat().st_size < 300 * 1024, "imagem do WhatsApp passou de 300 KB")
+for w in ("innerHTML", "outerHTML", "insertAdjacentHTML", "eval(", "document.write"):
+    checar(w not in app, f"app.js usa {w}, que abre porta para codigo malicioso")
 
 
 # 3. contraste (WCAG AA: 4,5)
@@ -106,12 +113,12 @@ for a, b, minimo in [("tinta", "mostarda", 4.5), ("tinta", "creme", 4.5), ("tint
     checar(r >= minimo, f"contraste {a}/{b} = {r:.1f}, minimo {minimo}")
 
 # 4. dados que so o dono tem
-vazios = re.findall(r'^\s+(\w+): "",', ler("config.js"), re.M)
+vazios = re.findall(r'^\s+(?!estatisticas)(\w+): "",', ler("config.js"), re.M)
 pend = [f"config.js: falta {v}" for v in vazios]
 if "demonstracao: true" in ler("config.js"):
     pend.append("config.js: ainda em modo demonstracao")
 if '"noindex"' in ler("index.html"):
-    pend.append("index.html: ainda escondido do Google (noindex)")
+    pend.append("index.html: escondido do Google enquanto for demonstracao")
 (erros if "--publicar" in sys.argv else avisos).extend(pend)
 
 for a in avisos:

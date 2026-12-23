@@ -3,19 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- So carrega arquivos do proprio site: nenhum rastreador ou servico externo entra sem mudar esta linha. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Os trechos entre marcas <!-nome-> sao escritos por ferramentas/montar.js: mude config.js, nao aqui. -->
+<!--seguranca-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<!--/seguranca-->
 <meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex"><!-- apague esta linha quando o site for real -->
-<title>Palmo Burger</title>
-<meta name="description" content="Cardápio em 3D: veja cada prato no tamanho certo, na sua mesa, pela câmera do celular.">
+<!--cabeca-->
+<title>Palmo Burger: veja o prato na sua mesa antes de pedir</title>
+<meta name="description" content="Cardápio em 3D: gire o hambúrguer, compare os tamanhos e veja o prato na sua mesa pela câmera do celular. Sem baixar aplicativo.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://gerard1590.github.io/cardapio-ar/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Palmo Burger">
+<meta property="og:title" content="Palmo Burger: veja o prato na sua mesa antes de pedir">
+<meta property="og:description" content="Cardápio em 3D: gire o hambúrguer, compare os tamanhos e veja o prato na sua mesa pela câmera do celular. Sem baixar aplicativo.">
+<meta property="og:url" content="https://gerard1590.github.io/cardapio-ar/">
+<meta property="og:image" content="https://gerard1590.github.io/cardapio-ar/imagens/compartilhar.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hambúrguer duplo em 3D ao lado da frase Veja o tamanho antes de pedir">
+<meta name="twitter:card" content="summary_large_image">
+<!--/cabeca-->
+<link rel="icon" href="imagens/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="imagens/icone-180.png">
+<meta name="theme-color" content="#ffc21a">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
 <header class="faixa topo">
-  <a class="marca" href="index.html">Palmo<span>Burger</span></a>
+  <a class="marca" href="index.html"><!--marca-->Palmo<span>Burger</span><!--/marca--></a>
   <nav aria-label="Principal"><a href="#tamanhos">Tamanhos</a><a href="#cardapio">Cardápio</a></nav>
   <button type="button" id="abrir-pedido" class="claro">Pedido <b id="qtd">0</b></button>
 </header>
@@ -25,12 +45,14 @@
     <div class="texto">
       <h1 id="titulo">Veja o tamanho antes de pedir</h1>
       <div aria-live="polite">
-        <h2 id="p-nome"></h2>
-        <p id="p-desc"></p>
-        <p class="medida" id="p-med"></p>
-        <p class="alerg" id="p-alerg"></p>
+        <!--prato-->
+        <h2 id="p-nome">Clássico</h2>
+        <p id="p-desc">Um hambúrguer, queijo, tomate e alface no pão com gergelim.</p>
+        <p class="medida" id="p-med">12,9 cm de largura e 8,5 cm de altura</p>
+        <p class="alerg" id="p-alerg">Contém glúten, leite e gergelim.</p>
+      <!--/prato-->
       </div>
-      <p class="preco" id="p-preco"></p>
+      <p class="preco" id="p-preco"><!--preco-->R$ 28,00<!--/preco--></p>
       <div class="acoes">
         <button type="button" id="ver-ar" class="escuro">Ver na minha mesa</button>
         <button type="button" id="por-pedido" class="contorno">Pôr no pedido</button>
@@ -38,22 +60,37 @@
       <p id="ar-aviso" role="status"></p>
     </div>
     <div class="visor">
-      <model-viewer id="visor" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+      <!--visor-->
+      <model-viewer id="visor" src="modelos/classico.glb" ios-src="modelos/classico.usdz" alt="Hambúrguer com pão de gergelim, queijo derretido, uma carne, tomate e alface. Modelo 3D, arraste para girar."
+        ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
         camera-controls touch-action="pan-y" camera-orbit="25deg 74deg 105%" environment-image="neutral"
-        exposure="1.05" shadow-intensity="1.1" shadow-softness="0.8" interaction-prompt="none" loading="eager">
+        exposure="0.85" shadow-intensity="1.1" shadow-softness="0.8" interaction-prompt="none" loading="eager">
+        <img src="modelos/classico-capa.webp" alt="Hambúrguer com pão de gergelim, queijo derretido, uma carne, tomate e alface" width="800" height="800" slot="poster" id="capa" fetchpriority="high">
         <button slot="ar-button" hidden></button>
       </model-viewer>
+      <!--/visor-->
       <p class="dica">Arraste para girar</p>
     </div>
     <fieldset class="escolha">
       <legend>Escolha o prato</legend>
-      <div id="escolha"></div>
+      <div id="escolha"><!--escolha-->
+        <label for="r-classico"><input type="radio" name="prato" id="r-classico" value="classico" checked><img src="modelos/classico-mini.webp" alt="" width="240" height="240"><span>Clássico</span></label>
+        <label for="r-duplo"><input type="radio" name="prato" id="r-duplo" value="duplo"><img src="modelos/duplo-mini.webp" alt="" width="240" height="240"><span>Duplo</span></label>
+        <label for="r-batata"><input type="radio" name="prato" id="r-batata" value="batata"><img src="modelos/batata-mini.webp" alt="" width="240" height="240"><span>Batata frita</span></label>
+        <label for="r-shake"><input type="radio" name="prato" id="r-shake" value="shake"><img src="modelos/shake-mini.webp" alt="" width="240" height="240"><span>Shake de morango</span></label>
+      <!--/escolha--></div>
     </fieldset>
   </section>
 
   <section class="faixa tamanhos" id="tamanhos" aria-labelledby="t-tam">
     <h2 id="t-tam">Todos na mesma escala, ao lado de um cartão de banco</h2>
-    <div class="regua-caixa"><div id="regua"></div></div>
+    <div class="regua-caixa"><div id="regua"><!--regua-->
+      <figure style="--l:12.9;--a:8.5"><div class="foto"><img src="modelos/classico.webp" alt="Hambúrguer com pão de gergelim, queijo derretido, uma carne, tomate e alface" width="880" height="880" title="Clássico: 12,9 × 8,5 cm" loading="lazy"></div><figcaption>Clássico</figcaption></figure>
+      <figure style="--l:12.9;--a:10.5"><div class="foto"><img src="modelos/duplo.webp" alt="Hambúrguer alto com duas carnes, duas fatias de queijo, tomate e alface" width="880" height="880" title="Duplo: 12,9 × 10,5 cm" loading="lazy"></div><figcaption>Duplo</figcaption></figure>
+      <figure style="--l:9.6;--a:13.4"><div class="foto"><img src="modelos/batata.webp" alt="Caixinha creme com faixa vermelha cheia de batatas fritas" width="880" height="880" title="Batata frita: 9,6 × 13,4 cm" loading="lazy"></div><figcaption>Batata frita</figcaption></figure>
+      <figure style="--l:8.7;--a:19.5"><div class="foto"><img src="modelos/shake.webp" alt="Copo listrado de milk-shake com chantilly, cereja e canudo vermelho" width="880" height="880" title="Shake de morango: 8,7 × 19,5 cm" loading="lazy"></div><figcaption>Shake de morango</figcaption></figure>
+      <figure style="--l:8.56;--a:5.4"><div class="foto"><div class="cartao"></div></div><figcaption>Cartão</figcaption></figure>
+    <!--/regua--></div></div>
     <p>Cada divisão da régua mede 5 cm. As medidas saem direto dos modelos 3D. O prato servido é feito à mão e pode variar um pouco.</p>
   </section>
 
@@ -62,10 +99,27 @@
       <h2 id="t-card">Cardápio completo</h2>
       <button type="button" id="imprimir" class="contorno">Imprimir cardápio</button>
     </div>
-    <ul id="lista"></ul>
+    <ul id="lista"><!--lista-->
+      <li><img src="modelos/classico-mini.webp" alt="" width="240" height="240" loading="lazy">
+        <div><h3>Clássico</h3><p>Um hambúrguer, queijo, tomate e alface no pão com gergelim.</p><p>12,9 × 8,5 cm. Contém glúten, leite e gergelim.</p></div>
+        <p class="preco">R$ 28,00</p>
+        <button type="button" class="contorno" data-por="classico" aria-label="Pôr no pedido: Clássico">Pôr no pedido</button></li>
+      <li><img src="modelos/duplo-mini.webp" alt="" width="240" height="240" loading="lazy">
+        <div><h3>Duplo</h3><p>Dois hambúrgueres, queijo em dobro, tomate e alface.</p><p>12,9 × 10,5 cm. Contém glúten, leite e gergelim.</p></div>
+        <p class="preco">R$ 38,00</p>
+        <button type="button" class="contorno" data-por="duplo" aria-label="Pôr no pedido: Duplo">Pôr no pedido</button></li>
+      <li><img src="modelos/batata-mini.webp" alt="" width="240" height="240" loading="lazy">
+        <div><h3>Batata frita</h3><p>Palitos grossos, servidos na caixinha.</p><p>9,6 × 13,4 cm. Pode conter glúten.</p></div>
+        <p class="preco">R$ 16,00</p>
+        <button type="button" class="contorno" data-por="batata" aria-label="Pôr no pedido: Batata frita">Pôr no pedido</button></li>
+      <li><img src="modelos/shake-mini.webp" alt="" width="240" height="240" loading="lazy">
+        <div><h3>Shake de morango</h3><p>Copo com chantilly e uma cereja em cima.</p><p>8,7 × 19,5 cm. Contém leite.</p></div>
+        <p class="preco">R$ 22,00</p>
+        <button type="button" class="contorno" data-por="shake" aria-label="Pôr no pedido: Shake de morango">Pôr no pedido</button></li>
+    <!--/lista--></ul>
     <p>Tem alergia ou restrição alimentar? Avise a equipe antes de pedir: a cozinha é compartilhada.</p>
     <p>Prefere papel? Peça o cardápio impresso no balcão. A realidade aumentada é opcional.</p>
-    <noscript><p><strong>Este cardápio precisa de JavaScript. Peça a versão impressa no balcão.</strong></p></noscript>
+    <noscript><p><strong>O 3D e o pedido precisam de JavaScript. O cardápio acima funciona sem ele.</strong></p></noscript>
   </section>
 </main>
 
@@ -74,12 +128,12 @@
   <div class="colunas">
     <section aria-labelledby="r-emp">
       <h2 id="r-emp">Quem somos</h2>
-      <p><span data-cfg="razaoSocial"></span><br>CNPJ <span data-cfg="cnpj"></span><br><span data-cfg="endereco"></span>, <span data-cfg="cidade"></span></p>
-      <p><span data-cfg="horario"></span></p>
+      <p><span data-cfg="razaoSocial" class="falta">[preencher: razão social]</span><br>CNPJ <span data-cfg="cnpj" class="falta">[preencher: número]</span><br><span data-cfg="endereco" class="falta">[preencher: endereço]</span>, <span data-cfg="cidade" class="falta">[preencher: cidade]</span></p>
+      <p><span data-cfg="horario" class="falta">[preencher: horário]</span></p>
     </section>
     <section aria-labelledby="r-fal">
       <h2 id="r-fal">Fale com a gente</h2>
-      <p>E-mail: <span data-cfg="email"></span><br>Telefone: <span data-cfg="telefone"></span></p>
+      <p>E-mail: <span data-cfg="email" class="falta">[preencher: e-mail]</span><br>Telefone: <span data-cfg="telefone" class="falta">[preencher: telefone]</span></p>
     </section>
     <nav aria-labelledby="r-leg">
       <h2 id="r-leg">Regras e direitos</h2>
@@ -96,8 +150,10 @@
 </footer>
 
 <div id="aviso" class="aviso" role="region" aria-label="Aviso de cookies" hidden>
+<!--aviso-->
   <p>Este site não usa cookies nem rastreadores. Só guardamos no seu aparelho que você já leu este aviso. <a href="legal.html#cookies">Saiba mais</a></p>
-  <button type="button" id="aviso-ok" class="escuro">Entendi</button>
+  <button type="button" class="escuro" data-aviso="lido">Entendi</button>
+<!--/aviso-->
 </div>
 
 <dialog id="d-ajuda" aria-labelledby="a-tit">
@@ -133,6 +189,5 @@
 <script src="config.js"></script>
 <script src="medidas.js"></script>
 <script src="app.js"></script>
-<script type="module" src="lib/model-viewer-4.0.0.min.js"></script>
 </body>
 </html>
