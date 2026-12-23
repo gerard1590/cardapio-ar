@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- So carrega arquivos do proprio site: nenhum rastreador ou servico externo entra sem mudar esta linha. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex"><!-- apague esta linha quando o site for real -->
+<title>Palmo Burger</title>
+<meta name="description" content="Cardápio em 3D: veja cada prato no tamanho certo, na sua mesa, pela câmera do celular.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="faixa topo">
+  <a class="marca" href="index.html">Palmo<span>Burger</span></a>
+  <nav aria-label="Principal"><a href="#tamanhos">Tamanhos</a><a href="#cardapio">Cardápio</a></nav>
+  <button type="button" id="abrir-pedido" class="claro">Pedido <b id="qtd">0</b></button>
+</header>
+
+<main id="conteudo">
+  <section class="faixa palco" aria-labelledby="titulo">
+    <div class="texto">
+      <h1 id="titulo">Veja o tamanho antes de pedir</h1>
+      <div aria-live="polite">
+        <h2 id="p-nome"></h2>
+        <p id="p-desc"></p>
+        <p class="medida" id="p-med"></p>
+        <p class="alerg" id="p-alerg"></p>
+      </div>
+      <p class="preco" id="p-preco"></p>
+      <div class="acoes">
+        <button type="button" id="ver-ar" class="escuro">Ver na minha mesa</button>
+        <button type="button" id="por-pedido" class="contorno">Pôr no pedido</button>
+      </div>
+      <p id="ar-aviso" role="status"></p>
+    </div>
+    <div class="visor">
+      <model-viewer id="visor" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+        camera-controls touch-action="pan-y" camera-orbit="25deg 74deg 105%" environment-image="neutral"
+        exposure="1.05" shadow-intensity="1.1" shadow-softness="0.8" interaction-prompt="none" loading="eager">
+        <button slot="ar-button" hidden></button>
+      </model-viewer>
+      <p class="dica">Arraste para girar</p>
+    </div>
+    <fieldset class="escolha">
+      <legend>Escolha o prato</legend>
+      <div id="escolha"></div>
+    </fieldset>
+  </section>
+
+  <section class="faixa tamanhos" id="tamanhos" aria-labelledby="t-tam">
+    <h2 id="t-tam">Todos na mesma escala, ao lado de um cartão de banco</h2>
+    <div class="regua-caixa"><div id="regua"></div></div>
+    <p>Cada divisão da régua mede 5 cm. As medidas saem direto dos modelos 3D. O prato servido é feito à mão e pode variar um pouco.</p>
+  </section>
+
+  <section class="faixa lista" id="cardapio" aria-labelledby="t-card">
+    <div class="lista-topo">
+      <h2 id="t-card">Cardápio completo</h2>
+      <button type="button" id="imprimir" class="contorno">Imprimir cardápio</button>
+    </div>
+    <ul id="lista"></ul>
+    <p>Tem alergia ou restrição alimentar? Avise a equipe antes de pedir: a cozinha é compartilhada.</p>
+    <p>Prefere papel? Peça o cardápio impresso no balcão. A realidade aumentada é opcional.</p>
+    <noscript><p><strong>Este cardápio precisa de JavaScript. Peça a versão impressa no balcão.</strong></p></noscript>
+  </section>
+</main>
+
+<footer class="faixa rodape">
+  <p class="demo" data-demo>Demonstração: restaurante, pratos e preços são fictícios.</p>
+  <div class="colunas">
+    <section aria-labelledby="r-emp">
+      <h2 id="r-emp">Quem somos</h2>
+      <p><span data-cfg="razaoSocial"></span><br>CNPJ <span data-cfg="cnpj"></span><br><span data-cfg="endereco"></span>, <span data-cfg="cidade"></span></p>
+      <p><span data-cfg="horario"></span></p>
+    </section>
+    <section aria-labelledby="r-fal">
+      <h2 id="r-fal">Fale com a gente</h2>
+      <p>E-mail: <span data-cfg="email"></span><br>Telefone: <span data-cfg="telefone"></span></p>
+    </section>
+    <nav aria-labelledby="r-leg">
+      <h2 id="r-leg">Regras e direitos</h2>
+      <ul>
+        <li><a href="legal.html#privacidade">Política de privacidade</a></li>
+        <li><a href="legal.html#cookies">Política de cookies</a></li>
+        <li><a href="legal.html#termos">Termos de uso</a></li>
+        <li><a href="legal.html#reembolso">Troca e reembolso</a></li>
+        <li><a href="legal.html#acessibilidade">Acessibilidade</a></li>
+        <li><a href="legal.html#creditos">Créditos e licenças</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<div id="aviso" class="aviso" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Este site não usa cookies nem rastreadores. Só guardamos no seu aparelho que você já leu este aviso. <a href="legal.html#cookies">Saiba mais</a></p>
+  <button type="button" id="aviso-ok" class="escuro">Entendi</button>
+</div>
+
+<dialog id="d-ajuda" aria-labelledby="a-tit">
+  <h2 id="a-tit">Abra no celular para ver na mesa</h2>
+  <p>Este aparelho ou navegador não abriu a realidade aumentada. Use:</p>
+  <ul><li><strong>iPhone ou iPad:</strong> Safari.</li><li><strong>Android:</strong> Chrome, em aparelho compatível com o Google Play Services para RA.</li></ul>
+  <p>Aqui você ainda pode girar o prato em 3D e comparar os tamanhos.</p>
+  <button type="button" class="escuro" data-fechar>Fechar</button>
+</dialog>
+
+<dialog id="d-pedido" aria-labelledby="d-tit">
+  <h2 id="d-tit">Seu pedido</h2>
+  <ul id="itens"></ul>
+  <p class="preco" id="total"></p>
+  <form id="form" novalidate>
+    <label for="f-nome">Seu primeiro nome</label>
+    <input id="f-nome" name="nome" autocomplete="given-name" maxlength="40" required aria-describedby="e-nome">
+    <p class="erro" id="e-nome"></p>
+    <label for="f-mesa">Número da mesa</label>
+    <input id="f-mesa" name="mesa" inputmode="numeric" maxlength="4" required aria-describedby="e-mesa">
+    <p class="erro" id="e-mesa"></p>
+    <label class="marcar" for="f-ok"><input type="checkbox" id="f-ok" required aria-describedby="e-ok">
+      <span>Concordo em enviar meu nome, minha mesa e meu pedido ao restaurante pelo WhatsApp. Li a <a href="legal.html#privacidade" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
+    <p class="erro" id="e-ok"></p>
+    <div class="acoes">
+      <button type="submit" class="escuro">Revisar e enviar pelo WhatsApp</button>
+      <button type="button" class="contorno" data-fechar>Continuar escolhendo</button>
+    </div>
+    <p id="f-status" role="status"></p>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="medidas.js"></script>
+<script src="app.js"></script>
+<script type="module" src="lib/model-viewer-4.0.0.min.js"></script>
+</body>
+</html>
